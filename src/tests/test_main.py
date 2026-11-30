@@ -118,3 +118,22 @@ def test_deck_review_displays_first_card_question(capsys):
     app.page_deck_review()
 
     assert "What is a unit test?" in capsys.readouterr().out
+
+
+def test_deck_review_reveals_answer_after_enter(capsys):
+    app = App()
+    deck = Deck("Capitals")
+    deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
+    app.current_deck = deck
+
+    def press_enter(*args):
+        before_enter = capsys.readouterr().out
+        assert "Capital of Sweden?" in before_enter
+        assert "Stockholm" not in before_enter
+        return ""
+
+    with patch("builtins.input", side_effect=press_enter) as prompt:
+        app.page_deck_review()
+
+    prompt.assert_called_once()
+    assert "Stockholm" in capsys.readouterr().out
