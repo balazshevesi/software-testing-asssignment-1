@@ -5,6 +5,7 @@ class App:
     def __init__(self, loader=None):
         self.current_page = "welcome"
         self.current_deck = None
+        self.card_index = 0
         self.loader = DeckLoader() if loader is None else loader
 
     def loop(self):
@@ -41,6 +42,7 @@ class App:
         for number, name in enumerate(decks, start=1):
             if choice == str(number):
                 self.current_deck = self.loader.load_deck(name)
+                self.card_index = 0
                 self.current_page = "deck_review"
                 break
 
@@ -55,13 +57,14 @@ class App:
             self.current_page = "deck_selector"
             return
         print(f"Reviewing {self.current_deck.name}")
-        if not self.current_deck.cards:
+        if self.card_index >= len(self.current_deck.cards):
             self.current_page = "deck_selector"
         else:
-            card = self.current_deck.cards[0]
+            card = self.current_deck.cards[self.card_index]
             print(card.question)
             input("Press Enter to reveal the answer.")
             print(card.answer)
+            self.card_index += 1
 
 if __name__ == "__main__":
     app = App()
