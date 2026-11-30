@@ -138,3 +138,19 @@ def test_deck_review_reveals_answer_after_enter(capsys):
 
     prompt.assert_called_once()
     assert "Stockholm" in capsys.readouterr().out
+
+
+def test_deck_review_advances_to_second_card(capsys):
+    app = App()
+    deck = Deck("Capitals")
+    deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
+    deck.add_card(Flashcard("Capital of Norway?", "Oslo"))
+    app.current_deck = deck
+    app.current_page = "deck_review"
+
+    with patch("builtins.input", return_value=""):
+        app.router()
+        capsys.readouterr()
+        app.router()
+
+    assert "Capital of Norway?" in capsys.readouterr().out
