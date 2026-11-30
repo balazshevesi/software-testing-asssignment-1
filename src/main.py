@@ -58,7 +58,10 @@ class App:
         if not self.current_deck.cards:
             self.current_page = "deck_selector"
         else:
-            print(self.current_deck.cards[0].question)
+            card = self.current_deck.cards[0]
+            print(card.question)
+            input("Press Enter to reveal the answer.")
+            print(card.answer)
 
 if __name__ == "__main__":
     app = App()

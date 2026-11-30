@@ -115,7 +115,8 @@ def test_deck_review_displays_first_card_question(capsys):
     deck.add_card(Flashcard("What is a unit test?", "A test which examines the functionality of the smallest parts of a software system"))
     app.current_deck = deck
 
-    app.page_deck_review()
+    with patch("builtins.input", return_value=""):
+        app.page_deck_review()
 
     assert "What is a unit test?" in capsys.readouterr().out
 
