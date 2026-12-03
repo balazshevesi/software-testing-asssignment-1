@@ -8,6 +8,13 @@ from enum import IntEnum
 
 DECAY = -0.5
 FACTOR = 19 / 81
+MIN_DIFFICULTY = 1
+MAX_DIFFICULTY = 10
+
+
+def clamp_difficulty(difficulty):
+    return min(max(difficulty, MIN_DIFFICULTY), MAX_DIFFICULTY)
+
 
 class FsrsAlgorithm:
     def __init__(self, weights) -> None:
@@ -26,7 +33,7 @@ class FsrsAlgorithm:
 
     def initial_difficulty(self, rating):
         difficulty = self.weights[4] - (rating - 3) * self.weights[5]
-        return min(max(difficulty, 1), 10)
+        return clamp_difficulty(difficulty)
 
     def initial_stability(self, rating):  # formula: S0(G) = w[G - 1]
         return self.weights[rating - 1]
@@ -34,7 +41,7 @@ class FsrsAlgorithm:
     def next_difficulty(self, difficulty, rating):
         w = self.weights
         new_difficulty = w[7] * self.initial_difficulty(Rating.GOOD) + (1 - w[7]) * (difficulty - w[6] * (rating - 3))
-        return min(max(new_difficulty, 1), 10)
+        return clamp_difficulty(new_difficulty)
 
 class Rating(IntEnum):
     AGAIN = 1
