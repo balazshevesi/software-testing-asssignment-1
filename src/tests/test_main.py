@@ -168,3 +168,20 @@ def test_finishing_a_deck_displays_review_complete(capsys):
         app.router()
 
     assert "Review complete" in capsys.readouterr().out
+
+
+def test_user_can_create_a_deck_and_see_it_in_the_selector(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    app = App()
+
+    with patch("builtins.input", side_effect=["2", "Data Structures"]):
+        app.router()
+
+    assert app.current_page == "deck_selector"
+    assert DeckLoader().list_decks() == ["Data Structures"]
+
+    with patch("builtins.input", return_value="1"):
+        app.router()
+
+    assert "1. Data Structures" in capsys.readouterr().out
+    assert app.current_deck.name == "Data Structures"
