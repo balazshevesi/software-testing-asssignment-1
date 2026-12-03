@@ -154,3 +154,17 @@ def test_deck_review_advances_to_second_card(capsys):
         app.router()
 
     assert "Capital of Norway?" in capsys.readouterr().out
+
+
+def test_finishing_a_deck_displays_review_complete(capsys):
+    app = App()
+    deck = Deck("Capitals")
+    deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
+    app.current_deck = deck
+    app.current_page = "deck_review"
+
+    with patch("builtins.input", return_value=""):
+        app.router()
+        app.router()
+
+    assert "Review complete" in capsys.readouterr().out
