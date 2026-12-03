@@ -1,4 +1,5 @@
 from enum import IntEnum
+import math
 
 # FSRS 4.5 formulas
 # R(t, s) = (1+ FACTOR * t / S) ** Decay
@@ -42,6 +43,18 @@ class FsrsAlgorithm:
         w = self.weights
         new_difficulty = w[7] * self.initial_difficulty(Rating.GOOD) + (1 - w[7]) * (difficulty - w[6] * (rating - 3))
         return clamp_difficulty(new_difficulty)
+
+    def next_recall_stability(self, difficulty, stability, retrievability, rating):
+        w = self.weights
+        hard_penalty = w[15] if rating == Rating.HARD else 1
+        easy_bonus = w[16] if rating == Rating.EASY else 1
+        growth = (math.exp(w[8])
+                  * (11 - difficulty)
+                  * stability ** -w[9]
+                  * (math.exp(w[10] * (1 - retrievability)) - 1)
+                  * hard_penalty
+                  * easy_bonus)
+        return stability * (growth + 1)
 
 class Rating(IntEnum):
     AGAIN = 1
