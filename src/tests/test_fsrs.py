@@ -73,7 +73,18 @@ def test_initial_difficulty_is_limited_to_max_ten():
     weights[4], weights[5] = 9.0, 3.0  # again: 9 + 2*3 = 15
     assert FsrsAlgorithm(weights=weights).initial_difficulty(Rating.AGAIN) == 10
 
+
 def test_initial_difficulty_is_limited_to_min_one():
     weights = TEST_weigts.copy()
     weights[4], weights[5] = 2.0, 3.0  # easy: 2 - 1*3 = -1
     assert FsrsAlgorithm(weights=weights).initial_difficulty(Rating.EASY) == 1
+
+
+@pytest.mark.parametrize("rating, expected", [
+    (Rating.AGAIN, 0.5),   # w[0]
+    (Rating.HARD, 1.5),    # w[1]
+    (Rating.GOOD, 4.0),    # w[2]
+    (Rating.EASY, 14.0),   # w[3]
+])
+def test_initial_stability(fsrs, rating, expected):
+    assert fsrs.initial_stability(rating) == pytest.approx(expected)
