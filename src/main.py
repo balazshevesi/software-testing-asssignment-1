@@ -56,8 +56,12 @@ class App:
         if self.current_deck is None:
             self.current_page = "deck_selector"
             return
+        if self.card_index > 0 and self.card_index >= len(self.current_deck.cards):
+            print("Review complete")
+            self.current_page = "deck_selector"
+            return
         print(f"Reviewing {self.current_deck.name}")
-        if self.card_index >= len(self.current_deck.cards):
+        if not self.current_deck.cards:
             self.current_page = "deck_selector"
         else:
             card = self.current_deck.cards[self.card_index]
