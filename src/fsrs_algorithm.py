@@ -28,6 +28,9 @@ class FsrsAlgorithm:
         difficulty = self.weights[4] - (rating - 3) * self.weights[5]
         return min(max(difficulty, 1), 10)
 
+    def initial_stability(self, rating):  # formula: S0(G) = w[G - 1]
+        return self.weights[rating - 1]
+
 class Rating(IntEnum):
     AGAIN = 1
     HARD = 2
