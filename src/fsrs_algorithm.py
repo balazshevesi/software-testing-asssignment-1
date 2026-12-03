@@ -33,7 +33,8 @@ class FsrsAlgorithm:
 
     def next_difficulty(self, difficulty, rating):
         w = self.weights
-        return w[7] * self.initial_difficulty(Rating.GOOD) + (1 - w[7]) * (difficulty - w[6] * (rating - 3))
+        new_difficulty = w[7] * self.initial_difficulty(Rating.GOOD) + (1 - w[7]) * (difficulty - w[6] * (rating - 3))
+        return min(max(new_difficulty, 1), 10)
 
 class Rating(IntEnum):
     AGAIN = 1
