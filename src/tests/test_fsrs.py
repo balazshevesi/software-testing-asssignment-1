@@ -99,3 +99,11 @@ def test_initial_stability(fsrs, rating, expected):
 ])
 def test_next_difficulty(fsrs, rating, expected):
     assert fsrs.next_difficulty(difficulty=5.0, rating=rating) == pytest.approx(expected)
+
+def test_next_difficulty_is_limited_to_max_ten(fsrs):
+    # 0.03*5 + 0.97*(10 + 0.9*2) = 11.596 -> 10
+    assert fsrs.next_difficulty(difficulty=10.0, rating=Rating.AGAIN) == 10
+
+def test_next_difficulty_is_limited_to_min_one(fsrs):
+    # 0.03*5 + 0.97*(1 - 0.9*1) = 0.247 -> 1
+    assert fsrs.next_difficulty(difficulty=1.0, rating=Rating.EASY) == 1
