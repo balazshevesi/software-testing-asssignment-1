@@ -25,7 +25,8 @@ class FsrsAlgorithm:
         return stability / FACTOR * (desired_retention ** (1 / DECAY) - 1)
 
     def initial_difficulty(self, rating):
-        return self.weights[4] - (rating - 3) * self.weights[5]
+        difficulty = self.weights[4] - (rating - 3) * self.weights[5]
+        return min(max(difficulty, 1), 10)
 
 class Rating(IntEnum):
     AGAIN = 1
