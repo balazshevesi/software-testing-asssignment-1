@@ -1,4 +1,4 @@
-src/__pycache__
-.venv/
-__pycache__/
-.pytest_cache/
+__pycache__
+decks
+.pytest_cache
+.venv
