@@ -31,6 +31,10 @@ class FsrsAlgorithm:
     def initial_stability(self, rating):  # formula: S0(G) = w[G - 1]
         return self.weights[rating - 1]
 
+    def next_difficulty(self, difficulty, rating):
+        w = self.weights
+        return w[7] * self.initial_difficulty(Rating.GOOD) + (1 - w[7]) * (difficulty - w[6] * (rating - 3))
+
 class Rating(IntEnum):
     AGAIN = 1
     HARD = 2
