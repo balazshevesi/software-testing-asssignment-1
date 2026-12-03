@@ -66,3 +66,9 @@ def test_interval_invalid_retention_error(fsrs, retention):
 
 def test_initial_difficulty(fsrs, rating, expected):
     assert fsrs.initial_difficulty(rating) == pytest.approx(expected)
+
+
+def test_initial_difficulty_is_limited_to_max_ten():
+    weights = TEST_weigts.copy()
+    weights[4], weights[5] = 9.0, 3.0  # again: 9 + 2*3 = 15
+    assert FsrsAlgorithm(weights=weights).initial_difficulty(Rating.AGAIN) == 10
