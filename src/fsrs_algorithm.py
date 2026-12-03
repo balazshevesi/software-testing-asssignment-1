@@ -56,6 +56,13 @@ class FsrsAlgorithm:
                   * easy_bonus)
         return stability * (growth + 1)
 
+    def next_forget_stability(self, difficulty, stability, retrievability):
+        w = self.weights
+        return (w[11]
+                * difficulty ** -w[12]
+                * ((stability + 1) ** w[13] - 1)
+                * math.exp(w[14] * (1 - retrievability)))
+
 class Rating(IntEnum):
     AGAIN = 1
     HARD = 2
