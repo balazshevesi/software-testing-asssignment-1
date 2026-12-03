@@ -118,3 +118,20 @@ def test_next_difficulty_is_limited_to_min_one(fsrs):
 def test_next_recall_stability(fsrs, rating, expected):
     result = fsrs.next_recall_stability(difficulty=5.0, stability=10.0, retrievability=0.9, rating=rating)
     assert result == pytest.approx(expected, rel=1e-3)
+
+
+# after forgetting (AGAIN), stability drops
+# S'f = w11 * D^-w12 * ((S + 1)^w13 - 1) * e^(w14 * (1 - R))
+@pytest.mark.parametrize("difficulty, stability, retrievability, expected", [
+    (5.0, 10.0, 0.9, 2.500),
+    (8.0, 20.0, 0.7, 4.739),
+])
+def test_next_forget_stability(fsrs, difficulty, stability, retrievability, expected):
+    result = fsrs.next_forget_stability(difficulty=difficulty, stability=stability, retrievability=retrievability)
+    assert result == pytest.approx(expected, rel=1e-3)
+
+
+def test_forget_stability_is_lower_than_before(fsrs):
+    old_stability = 100.0
+    result = fsrs.next_forget_stability(difficulty=5.0, stability=old_stability, retrievability=0.9)
+    assert result < old_stability    # 7.321
