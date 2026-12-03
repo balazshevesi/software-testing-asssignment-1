@@ -88,3 +88,14 @@ def test_initial_difficulty_is_limited_to_min_one():
 ])
 def test_initial_stability(fsrs, rating, expected):
     assert fsrs.initial_stability(rating) == pytest.approx(expected)
+
+# after each review the card's difficulty changes, based on the user's choice
+# D' = w7 * D0(GOOD) + (1 - w7) * (D - w6 * (G - 3))
+@pytest.mark.parametrize("rating, expected", [
+    (Rating.AGAIN, 6.746),   # 0.03*5 + 0.97*(5 + 0.9*2)
+    (Rating.HARD, 5.873),    # 0.03*5 + 0.97*(5 + 0.9*1)
+    (Rating.GOOD, 5.0),      # 0.03*5 + 0.97*(5 + 0)
+    (Rating.EASY, 4.127),    # 0.03*5 + 0.97*(5 - 0.9*1)
+])
+def test_next_difficulty(fsrs, rating, expected):
+    assert fsrs.next_difficulty(difficulty=5.0, rating=rating) == pytest.approx(expected)
