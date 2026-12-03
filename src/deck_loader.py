@@ -14,6 +14,7 @@ class DeckLoader:
         pass
 
     def create_deck(self, name):
+        Path(DECKS_DIRECTORY).mkdir(exist_ok=True)
         deck = Path(DECKS_DIRECTORY) / f"{name}.csv"
         if not deck.exists():
             deck.write_text(CSV_HEADER)

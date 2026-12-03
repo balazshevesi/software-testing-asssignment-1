@@ -30,8 +30,15 @@ class App:
         pass
 
     def page_welcome(self):
-        choice = input("Welcome!\n1. Select a deck\nEnter your choice: ")
+        choice = input("Welcome!\n1. Select a deck\n2. Create a deck\nEnter your choice: ")
         if choice == "1":
+            self.current_page = "deck_selector"
+        elif choice == "2":
+            name = input("Deck name: ").strip()
+            if not name or "/" in name or "\\" in name or "\x00" in name:
+                print("Enter a deck name without path separators.")
+                return
+            self.loader.create_deck(name)
             self.current_page = "deck_selector"
 
     def page_deck_selector(self):
