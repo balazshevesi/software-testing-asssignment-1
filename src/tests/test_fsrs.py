@@ -107,3 +107,14 @@ def test_next_difficulty_is_limited_to_max_ten(fsrs):
 def test_next_difficulty_is_limited_to_min_one(fsrs):
     # 0.03*5 + 0.97*(1 - 0.9*1) = 0.247 -> 1
     assert fsrs.next_difficulty(difficulty=1.0, rating=Rating.EASY) == 1
+
+# after a successful review, stability grows
+# S' = S * (e^w8 * (11 - D) * S^-w9 * (e^(w10 * (1 - R)) - 1) * hard_penalty * easy_bonus + 1)
+@pytest.mark.parametrize("rating, expected", [
+    (Rating.HARD, 15.208),   # hard penalty w15 = 0.23
+    (Rating.GOOD, 32.642),
+    (Rating.EASY, 75.662),   # easy bonus w16 = 2.9
+])
+def test_next_recall_stability(fsrs, rating, expected):
+    result = fsrs.next_recall_stability(difficulty=5.0, stability=10.0, retrievability=0.9, rating=rating)
+    assert result == pytest.approx(expected, rel=1e-3)
