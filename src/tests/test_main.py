@@ -88,6 +88,20 @@ def test_deck_selector_loads_second_deck_when_user_enters_two():
     loader.load_deck.assert_called_once_with("Swedish")
 
 
+def test_add_card_opens_editor_for_selected_deck():
+    loader = Mock(spec=DeckLoader)
+    loader.list_decks.return_value = ["Biology", "Swedish"]
+    app = App(loader=loader)
+
+    with patch("builtins.input", side_effect=["3", "2"]):
+        app.router()
+        app.router()
+
+    loader.load_deck.assert_called_once_with("Swedish")
+    assert app.current_deck is loader.load_deck.return_value
+    assert app.current_page == "deck_content_editor"
+
+
 def test_selecting_a_deck_opens_deck_review():
     loader = Mock(spec=DeckLoader)
     loader.list_decks.return_value = ["Biology"]
