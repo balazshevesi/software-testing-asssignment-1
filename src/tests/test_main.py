@@ -21,6 +21,16 @@ def test_welcome_selects_deck_selector_when_user_enters_one():
     assert app.current_page == "deck_selector"
 
 
+def test_welcome_opens_deck_selector_for_adding_a_card():
+    app = App()
+    with patch("builtins.input", return_value="3") as prompt:
+        app.page_welcome()
+
+    assert app.current_page == "deck_selector"
+    assert app.adding_card
+    assert "3. Add a card" in prompt.call_args.args[0]
+
+
 def test_loop_keeps_calling_router():
     class StopLoop(Exception): # exceptions interrupts python's loops
         pass
