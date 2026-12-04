@@ -64,7 +64,7 @@ class App:
             if choice == str(number):
                 self.current_deck = self.loader.load_deck(name)
                 self.card_index = 0
-                self.current_page = "deck_review"
+                self.current_page = "deck_content_editor" if self.adding_card else "deck_review"
                 break
 
     def page_deck_editor(self):
