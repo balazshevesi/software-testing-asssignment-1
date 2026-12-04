@@ -5,7 +5,9 @@ import pytest
 from deck_loader import DeckLoader
 from deck import Deck
 from flashcard import Flashcard
+from fsrs_algorithm import Rating
 from main import App
+from scheduler import Scheduler
 
 # asks user to select deck
 #   call loader
@@ -115,7 +117,7 @@ def test_deck_review_displays_first_card_question(capsys):
     deck.add_card(Flashcard("What is a unit test?", "A test which examines the functionality of the smallest parts of a software system"))
     app.current_deck = deck
 
-    with patch("builtins.input", return_value=""):
+    with patch("builtins.input", side_effect=["", "3"]):
         app.page_deck_review()
 
     assert "What is a unit test?" in capsys.readouterr().out
@@ -127,7 +129,10 @@ def test_deck_review_reveals_answer_after_enter(capsys):
     deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
     app.current_deck = deck
 
-    def press_enter(*args):
+    def press_enter(prompt):
+        if "Rate your recall" in prompt:
+            assert "Stockholm" in capsys.readouterr().out
+            return "3"
         before_enter = capsys.readouterr().out
         assert "Capital of Sweden?" in before_enter
         assert "Stockholm" not in before_enter
@@ -136,8 +141,8 @@ def test_deck_review_reveals_answer_after_enter(capsys):
     with patch("builtins.input", side_effect=press_enter) as prompt:
         app.page_deck_review()
 
-    prompt.assert_called_once()
-    assert "Stockholm" in capsys.readouterr().out
+    assert prompt.call_count == 2
+    assert deck.cards[0].due_at is not None
 
 
 def test_deck_review_advances_to_second_card(capsys):
@@ -148,7 +153,7 @@ def test_deck_review_advances_to_second_card(capsys):
     app.current_deck = deck
     app.current_page = "deck_review"
 
-    with patch("builtins.input", return_value=""):
+    with patch("builtins.input", side_effect=["", "3", "", "3"]):
         app.router()
         capsys.readouterr()
         app.router()
@@ -163,7 +168,7 @@ def test_finishing_a_deck_displays_review_complete(capsys):
     app.current_deck = deck
     app.current_page = "deck_review"
 
-    with patch("builtins.input", return_value=""):
+    with patch("builtins.input", side_effect=["", "3"]):
         app.router()
         app.router()
 
@@ -185,3 +190,17 @@ def test_user_can_create_a_deck_and_see_it_in_the_selector(tmp_path, monkeypatch
 
     assert "1. Data Structures" in capsys.readouterr().out
     assert app.current_deck.name == "Data Structures"
+
+@pytest.mark.parametrize("rating", list(Rating))
+def test_deck_review_retries_invalid_rating_then_reviews_card_once(rating):
+    scheduler = Mock(spec=Scheduler)
+    app = App(scheduler=scheduler)
+    app.current_deck = Deck("Capitals")
+    card = Flashcard("Capital of Sweden?", "Stockholm")
+    app.current_deck.add_card(card)
+
+    with patch("builtins.input", side_effect=["", "invalid", str(rating.value)]):
+        app.page_deck_review()
+
+    scheduler.review.assert_called_once_with(card, rating)
+    assert app.card_index == 1

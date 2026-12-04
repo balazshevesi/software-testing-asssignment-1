@@ -1,8 +1,17 @@
 from deck_loader import DeckLoader
+from fsrs_algorithm import FsrsAlgorithm, Rating
+from scheduler import Scheduler
+
+
+DEFAULT_WEIGHTS = (
+    0.5, 1.5, 4.0, 14.0, 5.0, 1.0, 0.9, 0.03, 1.6,
+    0.14, 1.0, 2.1, 0.08, 0.32, 1.6, 0.23, 2.9,
+)
 
 
 class App:
-    def __init__(self, loader=None):
+    def __init__(self, loader=None, scheduler=None):
+        self.scheduler = Scheduler(FsrsAlgorithm(DEFAULT_WEIGHTS)) if scheduler is None else scheduler
         self.current_page = "welcome"
         self.current_deck = None
         self.card_index = 0
@@ -75,6 +84,12 @@ class App:
             print(card.question)
             input("Press Enter to reveal the answer.")
             print(card.answer)
+            while True:
+                choice = input("Rate your recall (1 Again, 2 Hard, 3 Good, 4 Easy): ").strip()
+                if choice in ("1", "2", "3", "4"):
+                    break
+                print("Enter a number from 1 to 4.")
+            self.scheduler.review(card, Rating(int(choice)))
             self.card_index += 1
 
 if __name__ == "__main__":
