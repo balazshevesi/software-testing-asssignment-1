@@ -15,6 +15,7 @@ class App:
     def __init__(self, loader=None, scheduler=None):
         self.scheduler = Scheduler(FsrsAlgorithm(DEFAULT_WEIGHTS)) if scheduler is None else scheduler
         self.current_page = "welcome"
+        self.adding_card = False
         self.review_cards = []
         self.current_deck = None
         self.card_index = 0
@@ -42,8 +43,9 @@ class App:
         pass
 
     def page_welcome(self):
-        choice = input("Welcome!\n1. Select a deck\n2. Create a deck\nEnter your choice: ")
-        if choice == "1":
+        choice = input("Welcome!\n1. Select a deck\n2. Create a deck\n3. Add a card\nEnter your choice: ")
+        self.adding_card = choice == "3"
+        if choice in ("1", "3"):
             self.current_page = "deck_selector"
         elif choice == "2":
             name = input("Deck name: ").strip()
