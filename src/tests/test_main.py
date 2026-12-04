@@ -92,9 +92,7 @@ def test_selecting_a_deck_opens_deck_review():
 
 def test_deck_review_displays_selected_deck_name(capsys):
     app = App()
-    app.current_deck = Mock(spec=Deck)
-    app.current_deck.name = "Testing"
-    app.current_deck.cards = []
+    app.current_deck = Deck("Testing")
 
     app.page_deck_review()
 
@@ -112,7 +110,7 @@ def test_reviewing_an_empty_deck_returns_to_deck_selector():
 
 
 def test_deck_review_displays_first_card_question(capsys):
-    app = App()
+    app = App(loader=Mock(spec=DeckLoader))
     deck = Deck("Software Testing")
     deck.add_card(Flashcard("What is a unit test?", "A test which examines the functionality of the smallest parts of a software system"))
     app.current_deck = deck
@@ -124,7 +122,7 @@ def test_deck_review_displays_first_card_question(capsys):
 
 
 def test_deck_review_reveals_answer_after_enter(capsys):
-    app = App()
+    app = App(loader=Mock(spec=DeckLoader))
     deck = Deck("Capitals")
     deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
     app.current_deck = deck
@@ -146,7 +144,7 @@ def test_deck_review_reveals_answer_after_enter(capsys):
 
 
 def test_deck_review_advances_to_second_card(capsys):
-    app = App()
+    app = App(loader=Mock(spec=DeckLoader))
     deck = Deck("Capitals")
     deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
     deck.add_card(Flashcard("Capital of Norway?", "Oslo"))
@@ -162,7 +160,7 @@ def test_deck_review_advances_to_second_card(capsys):
 
 
 def test_finishing_a_deck_displays_review_complete(capsys):
-    app = App()
+    app = App(loader=Mock(spec=DeckLoader))
     deck = Deck("Capitals")
     deck.add_card(Flashcard("Capital of Sweden?", "Stockholm"))
     app.current_deck = deck
@@ -194,7 +192,7 @@ def test_user_can_create_a_deck_and_see_it_in_the_selector(tmp_path, monkeypatch
 @pytest.mark.parametrize("rating", list(Rating))
 def test_deck_review_retries_invalid_rating_then_reviews_card_once(rating):
     scheduler = Mock(spec=Scheduler)
-    app = App(scheduler=scheduler)
+    app = App(loader=Mock(spec=DeckLoader), scheduler=scheduler)
     app.current_deck = Deck("Capitals")
     card = Flashcard("Capital of Sweden?", "Stockholm")
     app.current_deck.add_card(card)
@@ -204,3 +202,32 @@ def test_deck_review_retries_invalid_rating_then_reviews_card_once(rating):
 
     scheduler.review.assert_called_once_with(card, rating)
     assert app.card_index == 1
+
+
+def test_review_survives_reopening_a_legacy_deck(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timezone
+    from fsrs_algorithm import FsrsAlgorithm
+    from main import DEFAULT_WEIGHTS
+
+    monkeypatch.chdir(tmp_path)
+    loader = DeckLoader()
+    loader.create_deck("Capitals")
+    (tmp_path / "decks/Capitals.csv").write_text("question,answer\nSweden?,Stockholm\nNorway?,Oslo\n")
+    deck = loader.load_deck("Capitals")
+    scheduler = Scheduler(FsrsAlgorithm(DEFAULT_WEIGHTS))
+    now = datetime(2099, 1, 1, tzinfo=timezone.utc)
+    scheduler.review(deck.cards[0], Rating.GOOD, now)
+    loader.save_deck(deck)
+    restored = loader.load_deck("Capitals")
+    assert vars(restored.cards[0]) == vars(deck.cards[0])
+
+    app = App()
+    app.current_deck = restored
+    with patch("builtins.input", side_effect=["", "3"]):
+        app.page_deck_review()
+    output = capsys.readouterr().out
+    assert "Norway?" in output
+    assert "Sweden?" not in output
+    reopened = loader.load_deck("Capitals")
+    assert len(reopened.cards) == 2
+    assert reopened.get_due_cards(datetime.now(timezone.utc)) == []

@@ -13,12 +13,12 @@ def test_create_deck():
 
     assert Path("decks/software_testing.csv").is_file()
 
-def test_headers_are_present():
+def test_headers_are_present(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     loader = DeckLoader()
     loader.create_deck("software_testing")
 
-    # will need to be refactored
-    assert Path("decks/software_testing.csv").read_text().startswith("question,answer\n")
+    assert Path("decks/software_testing.csv").read_text().startswith("question,answer,difficulty,stability,last_reviewed,due_at\n")
 
 
 # tests for "list_decks"
@@ -76,7 +76,7 @@ def test_save_empty_deck(tmp_path, monkeypatch):
 
     path = Path("decks/biology.csv")
     assert path.is_file()
-    assert path.read_text() == "question,answer\n"
+    assert path.read_text() == "question,answer,difficulty,stability,last_reviewed,due_at\n"
 
 def test_save_deck_with_one_flashcard(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
@@ -89,4 +89,4 @@ def test_save_deck_with_one_flashcard(tmp_path, monkeypatch):
 
     path = Path("decks/biology.csv")
     assert path.is_file()
-    assert path.read_text() == "question,answer\nWhat is DNA?,Genetic material\n"
+    assert path.read_text() == "question,answer,difficulty,stability,last_reviewed,due_at\nWhat is DNA?,Genetic material,,,,\n"

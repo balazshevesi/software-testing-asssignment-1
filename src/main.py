@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from deck_loader import DeckLoader
 from fsrs_algorithm import FsrsAlgorithm, Rating
 from scheduler import Scheduler
@@ -13,6 +15,7 @@ class App:
     def __init__(self, loader=None, scheduler=None):
         self.scheduler = Scheduler(FsrsAlgorithm(DEFAULT_WEIGHTS)) if scheduler is None else scheduler
         self.current_page = "welcome"
+        self.review_cards = []
         self.current_deck = None
         self.card_index = 0
         self.loader = DeckLoader() if loader is None else loader
@@ -72,25 +75,25 @@ class App:
         if self.current_deck is None:
             self.current_page = "deck_selector"
             return
-        if self.card_index > 0 and self.card_index >= len(self.current_deck.cards):
-            print("Review complete")
+        if self.card_index == 0:
+            self.review_cards = self.current_deck.get_due_cards(datetime.now(timezone.utc))
+        print(f"Reviewing {self.current_deck.name}")
+        if self.card_index >= len(self.review_cards):
+            print("Review complete" if self.review_cards else "No cards due")
             self.current_page = "deck_selector"
             return
-        print(f"Reviewing {self.current_deck.name}")
-        if not self.current_deck.cards:
-            self.current_page = "deck_selector"
-        else:
-            card = self.current_deck.cards[self.card_index]
-            print(card.question)
-            input("Press Enter to reveal the answer.")
-            print(card.answer)
-            while True:
-                choice = input("Rate your recall (1 Again, 2 Hard, 3 Good, 4 Easy): ").strip()
-                if choice in ("1", "2", "3", "4"):
-                    break
-                print("Enter a number from 1 to 4.")
-            self.scheduler.review(card, Rating(int(choice)))
-            self.card_index += 1
+        card = self.review_cards[self.card_index]
+        print(card.question)
+        input("Press Enter to reveal the answer.")
+        print(card.answer)
+        while True:
+            choice = input("Rate your recall (1 Again, 2 Hard, 3 Good, 4 Easy): ").strip()
+            if choice in ("1", "2", "3", "4"):
+                break
+            print("Enter a number from 1 to 4.")
+        self.scheduler.review(card, Rating(int(choice)))
+        self.loader.save_deck(self.current_deck)
+        self.card_index += 1
 
 if __name__ == "__main__":
     app = App()
