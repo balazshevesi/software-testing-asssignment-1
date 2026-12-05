@@ -255,3 +255,41 @@ def test_review_survives_reopening_a_legacy_deck(tmp_path, monkeypatch, capsys):
     reopened = loader.load_deck("Capitals")
     assert len(reopened.cards) == 2
     assert reopened.get_due_cards(datetime.now(timezone.utc)) == []
+
+
+def test_editor_adds_and_saves_a_card():
+    loader = Mock(spec=DeckLoader)
+    deck = Deck("Capitals")
+    app = App(loader=loader)
+    app.current_deck = deck
+    app.current_page = "deck_content_editor"
+
+    with patch("builtins.input", side_effect=["Capital of Sweden?", "Stockholm"]):
+        app.router()
+
+    card, = deck.cards
+    assert isinstance(card, Flashcard)
+    assert (card.question, card.answer) == ("Capital of Sweden?", "Stockholm")
+    loader.save_deck.assert_called_once_with(deck)
+    assert app.current_page == "welcome"
+
+
+@pytest.mark.parametrize("question, answer", [
+    ("", "Stockholm"),
+    ("   ", "Stockholm"),
+    ("Capital of Sweden?", ""),
+    ("Capital of Sweden?", "   "),
+])
+def test_editor_rejects_blank_fields(question, answer, capsys):
+    loader = Mock(spec=DeckLoader)
+    app = App(loader=loader)
+    app.current_deck = Deck("Capitals")
+    app.current_page = "deck_content_editor"
+
+    with patch("builtins.input", side_effect=[question, answer]):
+        app.router()
+
+    assert app.current_deck.cards == []
+    loader.save_deck.assert_not_called()
+    assert app.current_page == "deck_content_editor"
+    assert "Enter both a question and an answer" in capsys.readouterr().out
