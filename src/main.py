@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from deck_loader import DeckLoader
+from flashcard import Flashcard
 from fsrs_algorithm import FsrsAlgorithm, Rating
 from scheduler import Scheduler
 
@@ -34,7 +35,9 @@ class App:
             "deck_content_editor": self.page_deck_content_editor,
             "deck_review": self.page_deck_review,
         }
-        if self.current_page in pages: pages[self.current_page]()
+        if self.current_page in pages:
+            print()
+            pages[self.current_page]()
         else: self.page_not_found()
 
     def page_not_found(self):
@@ -71,7 +74,14 @@ class App:
         pass
 
     def page_deck_content_editor(self):
-        pass
+        question = input("Question: ").strip()
+        answer = input("Answer: ").strip()
+        if not question or not answer:
+            print("Enter both a question and an answer.")
+            return
+        self.current_deck.add_card(Flashcard(question, answer))
+        self.loader.save_deck(self.current_deck)
+        self.current_page = "welcome"
 
     def page_deck_review(self):
         if self.current_deck is None:
